@@ -5,8 +5,9 @@ import * as Card from "./ui/card";
 import type { githubStatsType, projectsType } from "@/lib";
 import { Badge } from "./ui/badge";
 import GithubButton from "./github-button";
+import {cn} from 'cn';
 
-export function ProjectCard({ project, from }: { project: projectsType, from: string }) {
+export function ProjectCard({ project }: { project: projectsType }) {
   const [githubDataState, setGithubDataState] = useState<
     { status: "idle" } | { status: "loading" } | { status: "success"; data: githubStatsType } | { status: "error" }
   >(
@@ -35,7 +36,7 @@ export function ProjectCard({ project, from }: { project: projectsType, from: st
   const showOpenSourceBadge = githubDataState.status === "success" || githubDataState.status === "loading";
 
   return (
-    <Card.LinkedCard href={`/portfolio/${project.id}${from && `/${from}`}`}>
+    <Card.LinkedCard href={`/portfolio/${project.id}`} className={cn("motion-safe:transition-colors motion-safe:transition-opacity motion-safe:duration-300", project.highlighted && "motion-safe:hover:bg-accent/15")}>
       <Card.CardHeader>
         <Card.CardTitle className='flex flex-row justify-between gap-2'>
           <div className='flex flex-row gap-2'>

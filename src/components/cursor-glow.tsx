@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, type CSSProperties } from "react";
 import { useMousePosition } from "@/hooks/use-mouse-position";
-import { useReducedMotionState } from "./reduced-motion-dialog";
+import {useReducedMotion} from 'motion/react';
 
 interface CursorGlowProps {
   glowColor?: string;
@@ -12,11 +12,11 @@ interface CursorGlowProps {
 
 export function CursorGlow({
   glowColor = "var(--cursorGlow)",
-  glowSize = "200px",
+  glowSize = "100px",
   blurAmount = "100px",
   lerpFactor = 0.1, // A value between 0 and 1. Lower means slower/more lag.
 }: CursorGlowProps) {
-  const [prefersReducedMotion] = useReducedMotionState();
+  const prefersReducedMotion = useReducedMotion();
   const { x: mouseX, y: mouseY } = useMousePosition();
   const [currentGlowX, setCurrentGlowX] = useState(0);
   const [currentGlowY, setCurrentGlowY] = useState(0);
@@ -53,12 +53,8 @@ export function CursorGlow({
     };
   }, [mouseX, mouseY, lerpFactor, glowSize, currentGlowX, currentGlowY]);
 
-  if (prefersReducedMotion === "no-motion" || prefersReducedMotion === "no-motion-unchecked") {
+  if (prefersReducedMotion) {
     return;
-  }
-
-  if (prefersReducedMotion === "less-motion") {
-    glowColor = "rgba(255, 0, 0, 0.5)"
   }
 
   const glowStyle: CSSProperties = {

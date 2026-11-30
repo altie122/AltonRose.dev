@@ -1,9 +1,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib";
-import { motion, type HTMLMotionProps } from "motion/react";
+import {motion, type HTMLMotionProps, useReducedMotion} from 'motion/react';
 import { useRef, useState } from "react";
-import { useReducedMotionState } from "../reduced-motion-dialog";
 
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -19,11 +18,11 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function LinkedCard({ className, ...props }: React.ComponentProps<"a">) {
-  const [prefersReducedMotion] = useReducedMotionState();
+  const prefersReducedMotion = useReducedMotion();
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
 
     const { left, top, width, height } =
@@ -42,10 +41,7 @@ function LinkedCard({ className, ...props }: React.ComponentProps<"a">) {
   };
 
   if (
-    prefersReducedMotion === "less-motion" ||
-    prefersReducedMotion === "no-motion" ||
-    prefersReducedMotion === "no-motion-unchecked"
-  ) {
+    prefersReducedMotion) {
     return (
       <a
         data-slot='card'
@@ -59,7 +55,10 @@ function LinkedCard({ className, ...props }: React.ComponentProps<"a">) {
   }
 
   return (
-    <div ref={cardRef}>
+    <div ref={cardRef}
+         onMouseMove={handleMouseMove}
+         onMouseLeave={handleMouseLeave}
+    >
       <motion.a
         data-slot='card'
         {...(props as HTMLMotionProps<"a">)}
@@ -67,8 +66,6 @@ function LinkedCard({ className, ...props }: React.ComponentProps<"a">) {
           "text-card-foreground flex flex-col gap-6 rounded-xl border p-4 backdrop-blur-sm transition-colors duration-300 bg-black/10 shadow-xl",
           className
         )}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
         style={{
           transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
           transition: "transform 0.1s ease-out",

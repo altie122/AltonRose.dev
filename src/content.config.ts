@@ -13,7 +13,6 @@ const resume = defineCollection({
     schema: z.object({
         email: z.string(),
         phone: z.string(),
-        location: z.string(),
     }),
 });
 

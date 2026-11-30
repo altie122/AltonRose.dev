@@ -12,6 +12,7 @@ export interface projectsType {
    * If not true, Provide a reason why the project is not embeddable
    */
   allowEmbedded: true | string;
+  highlighted: boolean;
 }
 
 /**

@@ -1,6 +1,50 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import Layout from '@/layouts/Layout.astro';
+import {ProjectCard} from '@/components/project-card';
+import {projects} from '@/lib';
+import {Separator} from '@/components/ui/separator.tsx';
+import {ButtonLink} from '@/components/button-link.tsx';
+
+const sortedProjects = projects.sort((a, b) => a.title.localeCompare(b.title));
+
+const hightlightedProjectList = sortedProjects.filter((project) => project.highlighted);
 ---
 <Layout>
-  
+    <main class="container mx-auto py-4">
+        <section class="flex flex-col w-full p-4 gap-4" id="highlighted-projects">
+            <div class='flex flex-row w-full px-5 pt-5 justify-between'>
+                <ButtonLink client:only="react" href="/" content="Home" className='text-xl font-bold'/>
+        </div>
+            <div class="prose">
+                <h1>
+                    Alton Rose | Portfolio
+                </h1>
+                <p class="text-xs text-muted-forground">Here are all of the projects I have worked on.</p>
+            </div>
+            <Separator/>
+            <div class="prose">
+                <h2>Highlighted Projects</h2>
+            </div>
+            <div class="p-4 grid gap-4 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+                {
+                    hightlightedProjectList.map(project => (
+                            <ProjectCard client:only="react" project={project}/>
+                    ))
+                }
+            </div>
+            <Separator/>
+        </section>
+        <section class="w-full p-4 flex flex-col gap-4" id="all-projects">
+            <div class="prose">
+                <h2>All Projects</h2>
+            </div>
+            <div class="p-4 grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {
+                    hightlightedProjectList.map(project => (
+                            <ProjectCard client:only="react" project={project}/>
+                    ))
+                }
+            </div>
+        </section>
+    </main>
 </Layout>

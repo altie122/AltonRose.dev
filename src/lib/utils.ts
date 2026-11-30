@@ -13,3 +13,17 @@ export function shuffleArray<T>(array: T[]): T[] {
   }
   return shuffled;
 }
+
+export function partition<T>(
+    items: T[],
+    predicate: (item: T) => boolean
+): [T[], T[]] {
+    const matched: T[] = [];
+    const unmatched: T[] = [];
+
+    for (const item of items) {
+        (predicate(item) ? matched : unmatched).push(item);
+    }
+
+    return [matched, unmatched];
+}
