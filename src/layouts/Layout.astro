@@ -2,6 +2,7 @@
 import '@/styles/global.css';
 import {CursorGlow} from '@/components/cursor-glow';
 import {ColorCycler} from '@/components/cursor-glow-cycler';
+import TopBar from '@/components/top-bar.tsx';
 interface Props {
     glowColor?: string;
 }
@@ -43,7 +44,10 @@ const {glowColor} = Astro.props;
 </head>
 <body class="max-w-dvw overflow-x-hidden">
 <div class="relative z-20">
-    <slot/>
+    <TopBar client:only="react" />
+    <div class="p-4">
+        <slot/>
+    </div>
 </div>
 <div class="fixed inset-0 z-0">
     <CursorGlow client:only glowColor={glowColor}/>

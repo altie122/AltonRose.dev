@@ -45,36 +45,78 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
 
-    /* Typography scale */
 
-    /* Smaller text — negative exponents with minimum sizes */
+    /* Fluid typography scale */
+
+    /* Small text: preserve readable minimum sizes */
     --text-2xs: max(
         0.75rem,
         calc(1rem / pow(var(--ratio-number), 3 * var(--ratio-step)))
     );
+
     --text-xs: max(
         0.8125rem,
         calc(1rem / pow(var(--ratio-number), 2 * var(--ratio-step)))
     );
+
     --text-sm: max(
         0.875rem,
         calc(1rem / pow(var(--ratio-number), var(--ratio-step)))
     );
 
-    /* Base text — 1rem */
+    /* Standard body text remains stable */
     --text-base: 1rem;
 
-    /* Larger text — positive exponents */
-    --text-lg: calc(1rem * pow(var(--ratio-number), var(--ratio-step)));
-    --text-xl: calc(1rem * pow(var(--ratio-number), 2 * var(--ratio-step)));
-    --text-2xl: calc(1rem * pow(var(--ratio-number), 3 * var(--ratio-step)));
-    --text-3xl: calc(1rem * pow(var(--ratio-number), 4 * var(--ratio-step)));
-    --text-4xl: calc(1rem * pow(var(--ratio-number), 5 * var(--ratio-step)));
-    --text-5xl: calc(1rem * pow(var(--ratio-number), 6 * var(--ratio-step)));
-    --text-6xl: calc(1rem * pow(var(--ratio-number), 7 * var(--ratio-step)));
-    --text-7xl: calc(1rem * pow(var(--ratio-number), 8 * var(--ratio-step)));
-    --text-8xl: calc(1rem * pow(var(--ratio-number), 9 * var(--ratio-step)));
-    --text-9xl: calc(1rem * pow(var(--ratio-number), 10 * var(--ratio-step)));
+    /* Larger typography scales fluidly with viewport width */
+    --text-lg: calc(
+        var(--type-fluid-base) *
+        pow(var(--ratio-number), var(--ratio-step))
+    );
+
+    --text-xl: calc(
+        var(--type-fluid-base) *
+        pow(var(--ratio-number), 2 * var(--ratio-step))
+    );
+
+    --text-2xl: calc(
+        var(--type-fluid-base) *
+        pow(var(--ratio-number), 3 * var(--ratio-step))
+    );
+
+    --text-3xl: calc(
+        var(--type-fluid-base) *
+        pow(var(--ratio-number), 4 * var(--ratio-step))
+    );
+
+    --text-4xl: calc(
+        var(--type-fluid-base) *
+        pow(var(--ratio-number), 5 * var(--ratio-step))
+    );
+
+    --text-5xl: calc(
+        var(--type-fluid-base) *
+        pow(var(--ratio-number), 6 * var(--ratio-step))
+    );
+
+    --text-6xl: calc(
+        var(--type-fluid-base) *
+        pow(var(--ratio-number), 7 * var(--ratio-step))
+    );
+
+    --text-7xl: calc(
+        var(--type-fluid-base) *
+        pow(var(--ratio-number), 8 * var(--ratio-step))
+    );
+
+    --text-8xl: calc(
+        var(--type-fluid-base) *
+        pow(var(--ratio-number), 9 * var(--ratio-step))
+    );
+
+    --text-9xl: calc(
+        var(--type-fluid-base) *
+        pow(var(--ratio-number), 10 * var(--ratio-step))
+    );
 
     /* Dynamic line heights */
     --text-2xs--line-height: var(--type-leading);
@@ -96,6 +138,7 @@
     --font-heading: "Oxanium Variable", sans-serif;
     --font-sans: "Roboto Variable", sans-serif;
     --font-mono: "JetBrains Mono Variable", monospace;
+
 }
 
 :root {
@@ -106,6 +149,12 @@
         1.12em,
         calc(1em + 0.5rem),
         1.5em
+    );
+
+    --type-fluid-base: clamp(
+        1rem,
+        calc(0.9375rem + 0.3125vw),
+        1.125rem
     );
 
     --radius: 0.625rem;
@@ -242,7 +291,7 @@
     }
 
     .prose h1 {
-        @apply scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl;
+        @apply scroll-m-20 text-4xl font-extrabold tracking-tight;
     }
 
     .prose-container h2 {
@@ -263,10 +312,6 @@
 
     .prose h4 {
         @apply scroll-m-20 text-xl font-semibold tracking-tight;
-    }
-
-    .prose p {
-        @apply leading-7 [&:not(:first-child)]:mt-6;
     }
 
     .prose blockquote {

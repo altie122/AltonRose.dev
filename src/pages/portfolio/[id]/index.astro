@@ -34,7 +34,7 @@ const sourcesMap = new Map(Object.entries(sources));
             typeof project.allowEmbedded !== "string" ? (
                     <iframe
                             title={project.title}
-                            src={typeof project.allowEmbedded !== "string" ? project.url : `/portfolio/${id}/cannot-render`}
+                            src={project.embedURL || project.url}
                             class='border rounded-lg w-full h-full bg-transparent'
                     ></iframe>
             ) : (

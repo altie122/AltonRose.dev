@@ -1,0 +1,259 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { buttonVariants } from "@/components/ui/button";
+
+export const prerender = false;
+
+---
+
+<Layout>
+<main class="container mx-auto px-4 py-12">
+<section class="mx-auto max-w-2xl rounded-xl border bg-card text-card-foreground p-4 sm:p-8 shadow-sm">
+    <header class="mb-6 space-y-2">
+        <h1 class="font-heading text-3xl font-bold">Contact me</h1>
+        <p class="text-muted-foreground">Have a question, project idea, or just want to say hello? Send me a message!</p>
+    </header>
+<form id="contact-form" method="POST" class="grid gap-3">
+    <label for="name">Name</label>
+    <input
+            id="name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            maxlength="100"
+            required
+    />
+
+    <label for="email">Email</label>
+    <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            maxlength="254"
+            required
+    />
+
+    <label for="subject">Subject</label>
+    <input
+            id="subject"
+            name="subject"
+            type="text"
+            maxlength="150"
+            required
+    />
+
+    <label for="message">Message</label>
+    <textarea
+            id="message"
+            name="message"
+            rows="6"
+            maxlength="5000"
+            required
+    ></textarea>
+
+    <!-- Honeypot -->
+    <div class="honeypot" aria-hidden="true" inert>
+        <label for="website">Leave this field empty</label>
+        <input
+                type="text"
+                name="website"
+                id="website"
+                tabindex="-1"
+                autocomplete="off"
+        />
+    </div>
+
+    <!-- Turnstile -->
+    <div
+            id="contact-turnstile"
+            class="mt-2 min-h-16"
+            data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}
+    ></div>
+
+    <button id="contact-submit" type="submit" class={buttonVariants({ size: "lg" })} disabled>
+        Send Message
+    </button>
+
+    <p id="contact-status" role="status" class="text-sm empty:hidden"></p>
+    <p id="contact-error" role="alert" class="text-sm text-destructive empty:hidden"></p>
+
+    <noscript>
+        JavaScript is required to submit this contact form.
+    </noscript>
+</form>
+</section>
+</main>
+</Layout>
+
+<script>
+    import { actions } from "astro:actions";
+    import { isInputError } from "astro:actions";
+
+    type Turnstile = {
+        render(container: HTMLElement, options: {
+            sitekey: string;
+            action: string;
+            theme: "auto";
+            callback: (token: string) => void;
+            "expired-callback": () => void;
+            "error-callback": () => void;
+        }): string;
+        reset(widgetId: string): void;
+    };
+    const turnstileWindow = window as Window & { turnstile?: Turnstile };
+
+    function initializeContactForm() {
+        const form = document.querySelector<HTMLFormElement>(
+            "#contact-form",
+        );
+
+        const button = document.querySelector<HTMLButtonElement>(
+            "#contact-submit",
+        );
+
+        const status = document.querySelector<HTMLParagraphElement>(
+            "#contact-status",
+        );
+
+        const errorMessage =
+            document.querySelector<HTMLParagraphElement>(
+                "#contact-error",
+            );
+
+        const container = form?.querySelector<HTMLElement>("#contact-turnstile");
+        if (!form || !button || !status || !errorMessage || !container) return;
+
+        // Prevent duplicate event listeners
+        if (form.dataset.initialized === "true") return;
+
+        form.dataset.initialized = "true";
+        let submitting = false;
+        let verified = false;
+        let widgetId: string | undefined;
+        const updateButton = () => { button.disabled = submitting || !verified; };
+        const setVerified = (value: boolean) => { verified = value; updateButton(); };
+        const renderWidget = () => {
+            if (!form.isConnected || !container.dataset.sitekey || !turnstileWindow.turnstile) return;
+            try {
+                widgetId = turnstileWindow.turnstile.render(container, {
+                    sitekey: container.dataset.sitekey,
+                    action: "contact",
+                    theme: "auto",
+                    callback: () => { setVerified(true); },
+                    "expired-callback": () => { setVerified(false); },
+                    "error-callback": () => {
+                        setVerified(false);
+                        errorMessage.textContent = "Verification failed to load. Please refresh the page and try again.";
+                    },
+                });
+            } catch {
+                errorMessage.textContent = "Verification failed to load. Please refresh the page and try again.";
+            }
+        };
+        if (!container.dataset.sitekey) {
+            errorMessage.textContent = "The contact form is temporarily unavailable.";
+        } else if (turnstileWindow.turnstile) {
+            renderWidget();
+        } else {
+            const script = document.createElement("script");
+            script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+            script.async = true;
+            script.addEventListener("load", renderWidget, { once: true });
+            script.addEventListener("error", () => {
+                errorMessage.textContent = "Verification could not load. Please refresh the page and try again.";
+            }, { once: true });
+            document.head.appendChild(script);
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            if (submitting || !verified) return;
+
+            status.textContent = "";
+            errorMessage.textContent = "";
+
+            const formData = new FormData(form);
+
+            if (!formData.get("cf-turnstile-response")) {
+                errorMessage.textContent =
+                    "Please complete the verification.";
+                return;
+            }
+
+            submitting = true;
+            updateButton();
+            button.textContent = "Sending...";
+            form.setAttribute("aria-busy", "true");
+
+            try {
+                const { error } = await actions.contact(formData);
+
+                if (error) {
+                    console.error(error);
+
+                    errorMessage.textContent = isInputError(error)
+                        ? "Please check your form fields and try again."
+                        : error.code === "TOO_MANY_REQUESTS" || error.code === "BAD_REQUEST"
+                            ? error.message
+                            : "Unable to send your message. Please try again.";
+
+                    return;
+                }
+
+                form.reset();
+
+                status.textContent =
+                    "Your message was sent successfully!";
+            } catch (error) {
+                console.error(error);
+
+                errorMessage.textContent =
+                    "An unexpected error occurred. Please try again.";
+            } finally {
+                submitting = false;
+                setVerified(false);
+                button.textContent = "Send Message";
+                form.removeAttribute("aria-busy");
+
+                // Turnstile tokens can only be used once
+                if (widgetId !== undefined) {
+                    turnstileWindow.turnstile?.reset(widgetId);
+                }
+            }
+        });
+    }
+
+    initializeContactForm();
+
+    document.addEventListener(
+        "astro:page-load",
+        initializeContactForm,
+    );
+</script>
+
+<style>
+    form > label {
+        font-weight: 500;
+    }
+    form > input, form > textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--background);
+        padding: 0.65rem 0.85rem;
+    }
+    form > input:focus-visible, form > textarea:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+    form > textarea { resize: vertical; }
+    .honeypot {
+        position: absolute;
+        left: -9999px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+</style>

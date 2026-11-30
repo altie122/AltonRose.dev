@@ -24,7 +24,14 @@ export function CursorGlow({
   useEffect(() => {
     let animationFrameId: number;
 
+    if (prefersReducedMotion) {
+        return;
+    }
+
     const animateGlow = () => {
+        if (prefersReducedMotion) {
+            return;
+        }
       const parsedGlowSize = parseFloat(glowSize);
       const targetGlowX = mouseX - parsedGlowSize / 2;
       const targetGlowY = mouseY - parsedGlowSize / 2;

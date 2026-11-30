@@ -41,22 +41,23 @@ export function ProjectCard({ project }: { project: projectsType }) {
         <Card.CardTitle className='flex flex-row justify-between gap-2'>
           <div className='flex flex-row gap-2'>
             {project.title}
-            {showOpenSourceBadge && <Badge variant={"outline"}>Open Source</Badge>}
           </div>
-          {typeof project.opensource === "string" && (
-            // Conditionally render GithubButton based on the state
-            githubDataState.status === "success" ? (
-              <GithubButton repoPath={project.opensource} stars={githubDataState.data.stars} />
-            ) : githubDataState.status === "loading" ? (
-              // You can show a skeleton or a disabled button here
-              <GithubButton repoPath={project.opensource} />
-            ) : (
-              // Handle error state or just render the button without stars if there was an error
-              <GithubButton repoPath={project.opensource} />
-            )
-          )}
         </Card.CardTitle>
         <Card.CardDescription>{project.description}</Card.CardDescription>
+          <Card.CardAction>
+              {typeof project.opensource === "string" && (
+                  // Conditionally render GithubButton based on the state
+                  githubDataState.status === "success" ? (
+                      <GithubButton repoPath={project.opensource} stars={githubDataState.data.stars} />
+                  ) : githubDataState.status === "loading" ? (
+                      // You can show a skeleton or a disabled button here
+                      <GithubButton repoPath={project.opensource} />
+                  ) : (
+                      // Handle error state or just render the button without stars if there was an error
+                      <GithubButton repoPath={project.opensource} />
+                  )
+              )}
+          </Card.CardAction>
       </Card.CardHeader>
       <Card.CardContent>
         <img
@@ -70,6 +71,12 @@ export function ProjectCard({ project }: { project: projectsType }) {
           className='w-full h-auto object-cover rounded-lg hidden dark:block'
         />
       </Card.CardContent>
+        <Card.CardFooter>
+            <div className='flex flex-row gap-2'>
+                <Badge variant={"secondary"}>{project.type}</Badge>
+                {showOpenSourceBadge && <Badge variant={"outline"}>Open Source</Badge>}
+            </div>
+        </Card.CardFooter>
     </Card.LinkedCard>
   );
 }

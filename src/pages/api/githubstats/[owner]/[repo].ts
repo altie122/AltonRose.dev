@@ -1,6 +1,8 @@
 import type { githubStatsType } from "@/lib";
 import type { APIRoute } from "astro";
-import { db, eq, GithubStatsCache } from "astro:db";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { GithubStatsCache } from "@/db/schema";
 import { Octokit } from "octokit";
 
 export const GET: APIRoute = async ({ request, params }) => {
@@ -62,6 +64,7 @@ export const GET: APIRoute = async ({ request, params }) => {
     });
   }
 
+  const db = await getDb();
   const dbResponse = (
     await db
       .select()
@@ -84,7 +87,8 @@ export const GET: APIRoute = async ({ request, params }) => {
 
     await db
       .insert(GithubStatsCache)
-      .values({ id: repo, stars: data.data.stargazers_count });
+      .values({ id: repo, stars: data.data.stargazers_count })
+      .onConflictDoNothing({ target: GithubStatsCache.id });
   } else if (dbResponse.cacheExpiresAt <= currentTimestampSeconds) {
     const repoObject = { owner: repo_owner, repo: repo_repo };
 
@@ -102,7 +106,7 @@ export const GET: APIRoute = async ({ request, params }) => {
         currentTimestampSeconds +
         Math.floor(Math.random() * (10 * 24 * 60 * 60 - 5 * 24 * 60 * 60 + 1)) +
         5 * 24 * 60 * 60,
-    });
+    }).where(eq(GithubStatsCache.id, repo));
   } else {
     response = {
       stars: dbResponse.stars,

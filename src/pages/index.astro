@@ -7,6 +7,7 @@ import {getEntry, render} from 'astro:content';
 import Boards from '@/components/boards.astro';
 import {Separator} from '@/components/ui/separator';
 import {SiGithub, SiYoutube} from '@icons-pack/react-simple-icons';
+import {ScrollHint} from '@/components/scroll-hint.tsx';
 
 const entry = await getEntry('resume', 'resume');
 
@@ -22,28 +23,31 @@ const randomProjects = shuffleArray(projects.filter((project) => project.highlig
 
 <Layout>
     <main class="container mx-auto">
-        <section class="flex flex-col items-center justify-center min-h-screen w-full prose">
-            <h1>
-                Hello, I'm Alton Rose!
-            </h1>
-            <p class="text-xs">Also known as altie122 online.</p>
-            <p>I'm a video game and web developer who is trying to make cool stuff!</p>
+        <section class="flex flex-col items-center justify-center min-h-[calc(100svh-69px)] w-full prose gap-4 -pt-4">
+            <div>
+                <h1>
+                    Hello, I'm Alton Rose!
+                </h1>
+                <p class="text-xs">Also known as altie122 online.</p>
+                <p>I'm a video game and web developer who is trying to make cool stuff!</p>
+            </div>
+            <ScrollHint client:only="react" />
         </section>
-        <section class="min-h-screen w-full p-4 flex lg:flex-row gap-4 prose" id="about-me">
-            <Card.Card className="w-fit ml-4 h-fit">
+        <section class="min-h-screen w-full flex flex-col lg:flex-row gap-4 prose pt-18" id="about-me">
+            <Card.Card className="w-fit h-fit">
                 <Card.CardHeader>
                     <Card.CardTitle className="prose-h1">
                         <h2>About Me</h2>
                     </Card.CardTitle>
                     <Card.CardDescription>
                         <p>
-                            I'm an 18 year old who is pursuing a degree in video game programming and in general, am trying to learn as much about
+                            I'm a 19 year old who is pursuing a degree in video game programming and in general, am trying to learn as much about
                             development of all kinds as I can.
                         </p>
                     </Card.CardDescription>
                 </Card.CardHeader>
                 <Card.CardContent>
-                    <div class="grid lg:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <div class="w-full flex flex-col gap-4">
                             <div>
                                 <h2 class="prose-h2-noborder">
@@ -51,13 +55,13 @@ const randomProjects = shuffleArray(projects.filter((project) => project.highlig
                                 </h2>
                                 <ul class="list-disc list-inside">
                                     <li>HTML</li>
-                                    <li>Typescript/JavaScript</li>
+                                    <li>TypeScript/JavaScript</li>
                                     <li>React</li>
                                 </ul>
                                 <h3 class="prose-h3-noborder">Web Frameworks:</h3>
                                 <ul class="list-disc list-inside">
                                     <li>Astro</li>
-                                    <li>NextJS</li>
+                                    <li>Next.js</li>
                                     <li>TanStack Start</li>
                                 </ul>
                                 <h3 class="prose-h3-noborder">I'm currently learning the following:</h3>
@@ -78,7 +82,7 @@ const randomProjects = shuffleArray(projects.filter((project) => project.highlig
 
                             <h2 class="prose-h2-noborder">What I do when I'm not programming</h2>
                             <p>
-                                Along with programming I play video games, streaming (on twitch under
+                                Along with programming I play video games, stream (on twitch under
                                 the name <em
                             ><a href="https://twitch.tv/altie122" class="prose-a">altie122</a
                             ></em
@@ -86,7 +90,7 @@ const randomProjects = shuffleArray(projects.filter((project) => project.highlig
                             </p>
                         </div>
                         <div class="flex lg:justify-end">
-                            <Card.Card className="w-fit ml-4 h-fit">
+                            <Card.Card className="w-fit h-fit">
                                 <Card.CardContent>
                                     <h2 class="text-2xl font-bold">Licenses and Certifications</h2>
                                     <ul class="list-disc list-inside">
@@ -100,13 +104,13 @@ const randomProjects = shuffleArray(projects.filter((project) => project.highlig
                     </div>
                 </Card.CardContent>
             </Card.Card>
-            <Card.Card className="w-fit ml-4 h-fit">
+            <Card.Card className="w-fit h-fit">
                 <Card.CardContent>
                     <h2 class="text-2xl font-bold">Socials</h2>
-                    <ul class="list-inside">
+                    <ul class="list-inside m-0 list-none [&>li]:mt-0">
                         <li><a href="https://github.com/altie122" class="prose-a" target="_blank"><span
                                 class="inline-flex gap-4 justify-center items-center"><SiGithub
-                                className="text-white"/>Github</span></a></li>
+                                className="text-white"/>GitHub</span></a></li>
                         <li><a href="https://www.youtube.com/@altie122" class="prose-a" target="_blank"><span
                                 class="inline-flex gap-4 justify-center items-center"><SiYoutube
                                 className="text-white"/>YouTube</span></a></li>
@@ -114,8 +118,8 @@ const randomProjects = shuffleArray(projects.filter((project) => project.highlig
                 </Card.CardContent>
             </Card.Card>
         </section>
-        <section class="min-h-screen w-full p-4 overflow-x-hidden" id="projects">
-            <Card.Card className="w-fit ml-4 h-fit">
+        <section class="min-h-screen w-full overflow-x-hidden pt-18" id="projects">
+            <Card.Card className="w-fit h-fit">
                 <Card.CardContent>
                     <div class="prose">
                         <h1 class="text-4xl font-bold">Projects</h1>
@@ -152,15 +156,15 @@ const randomProjects = shuffleArray(projects.filter((project) => project.highlig
           </div>
           <p>You can view all of my blog posts on my <a href="/blog" className="no-underline hover:underline">blog page</a>.</p>
         </section> -->
-        <section class="min-h-screen min-w-full p-4 prose" id="resume">
-            <Card.Card className="w-full ml-4 h-fit">
+        <section class="min-h-screen min-w-full prose pt-18" id="resume">
+            <Card.Card className="w-full h-fit">
                 <Card.CardHeader>
                     <Card.CardTitle>
                         <h2>Resume</h2>
                     </Card.CardTitle>
                 </Card.CardHeader>
                 <Card.CardContent>
-                    <div class="w-full mx-auto border-2 border-border bg-black mt-2 prose">
+                    <div class="w-full mx-auto border-2 border-border bg-card mt-2 prose">
                         <div class="flex flex-col items-center p-2">
                             <h3 class="text-4xl font-bold pb-2">Alton Rose</h3>
                             <p>
@@ -186,8 +190,8 @@ const randomProjects = shuffleArray(projects.filter((project) => project.highlig
                 </Card.CardContent>
             </Card.Card>
         </section>
-        <section class="min-h-screen min-w-full p-4 prose" id="boards">
-            <Card.Card className="w-full ml-4 h-fit">
+        <section class="min-h-screen min-w-full prose pt-18" id="boards">
+            <Card.Card className="w-full h-fit">
                 <Card.CardHeader>
                     <Card.CardTitle>
                         <h2>Boards</h2>
